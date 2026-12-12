@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!--
-  SBK Patrol Hub v5 : แอปรวมสำหรับ จนท.ตรวจการลานจอด (Single-file HTML)
+  SBK Patrol Hub v6 : แอปรวมสำหรับ จนท.ตรวจการลานจอด (Single-file HTML)
+  v6: เพิ่ม Violation Notice System (ระบบที่ 7) + กริดเดสก์ท็อป 4 คอลัมน์
   v5: แก้ Logic/Edge cases + Error Handling ครบ (พักหน้าจอไม่ขึ้นทับแอปที่กำลังกรอก, ปุ่มกลับไม่ถูกบังบน iPhone รอยบาก,
       กันกดเปิดซ้อน, Back ของมือถือกลับหน้าหลัก, หน้าโหลดมีปุ่มลองใหม่), แก้กระพริบตอนเลื่อนบน iOS, Safe Area ทุกด้าน,
       ไอคอน/Favicon มุมโปร่งใส (ไม่เห็นขอบเหลี่ยมบน PC), ตรวจจับออฟไลน์, ปรับ UI/UX + Responsive
@@ -93,6 +94,7 @@ body.offline .dot{background:#ef4444;animation:none}
 @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(10deg)}}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+@media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .app{position:relative;border:0;color:#fff;text-align:left;font-family:inherit;cursor:pointer;border-radius:22px;padding:16px 14px 14px;min-height:176px;min-width:0;display:flex;flex-direction:column;overflow:hidden;
   box-shadow:0 12px 28px rgba(0,0,0,.35);transition:transform .2s ease-out,box-shadow .25s;
   transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px));animation:enter .7s cubic-bezier(.2,1.2,.4,1) both}
@@ -110,7 +112,7 @@ body.offline .dot{background:#ef4444;animation:none}
 .no{position:absolute;right:14px;bottom:8px;font-size:32px;font-weight:700;opacity:.15;line-height:1}
 .g1{background:linear-gradient(135deg,#6366f1,#a855f7)}.g2{background:linear-gradient(135deg,#f97316,#ef4444)}
 .g3{background:linear-gradient(135deg,#10b981,#0d9488)}.g4{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
-.g5{background:linear-gradient(135deg,#ec4899,#be185d)}.g6{background:linear-gradient(135deg,#eab308,#ea580c)}
+.g5{background:linear-gradient(135deg,#ec4899,#be185d)}.g6{background:linear-gradient(135deg,#eab308,#ea580c)}.g7{background:linear-gradient(135deg,#f59e0b,#dc2626)}
 @media(hover:hover) and (pointer:fine){
   .app:hover{--ty:-6px;box-shadow:0 18px 38px rgba(0,0,0,.45)}
   .app:hover::before{opacity:1}
@@ -246,10 +248,11 @@ const RAW_APPS = [
   {n:'Car Priority Real-Time',d:'ลำดับความสำคัญของรถแบบเรียลไทม์',i:'🚦',t:'Car Priority Real-Time',g:'g3',u:'https://niran7198-hub.github.io/Form-Car-Priority-RealTime/'},
   {n:'Manpower',d:'กำลังพลและการปฏิบัติงานประจำวัน',i:'👥',t:'Manpower',g:'g4',u:'https://center124-glitch.github.io/Manpower-App/'},
   {n:'OPS Shop Directory',d:'ทำเนียบร้านค้าและข้อมูลติดต่อภายในศูนย์',i:'🏬',t:'ทำเนียบร้านค้า',g:'g5',u:'https://center124-glitch.github.io/OPS_Shop-Directory_v12/'},
-  {n:'Car Database Pro',d:'ฐานข้อมูลรถยนต์และการจัดการลานจอด',i:'🗄️',t:'Car Database Pro',g:'g6',u:'https://center124-glitch.github.io/Car_Dadabase_Pro/'}
+  {n:'Car Database Pro',d:'ฐานข้อมูลรถยนต์และการจัดการลานจอด',i:'🗄️',t:'Car Database Pro',g:'g6',u:'https://center124-glitch.github.io/Car_Dadabase_Pro/'},
+  {n:'Violation Notice System',d:'บันทึกการแจ้งเตือนการทำผิดระเบียบศูนย์',i:'⚠️',t:'แจ้งเตือนทำผิดระเบียบ',g:'g7',u:'https://center124-glitch.github.io/Violation-Notice-System/'}
 ];
 /* ตรวจข้อมูลแอป: URL ต้องเป็น https และ class สีต้องมีอยู่จริง */
-const APPS = RAW_APPS.filter(a => { try{ const ok = new URL(a.u).protocol === 'https:' && a.n && /^g[1-6]$/.test(a.g); if(!ok) console.warn('[Patrol] ข้ามแอปที่ตั้งค่าผิด', a); return ok; }catch(e){ console.warn('[Patrol] URL ผิด', a); return false; } });
+const APPS = RAW_APPS.filter(a => { try{ const ok = new URL(a.u).protocol === 'https:' && a.n && /^g[1-7]$/.test(a.g); if(!ok) console.warn('[Patrol] ข้ามแอปที่ตั้งค่าผิด', a); return ok; }catch(e){ console.warn('[Patrol] URL ผิด', a); return false; } });
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -413,10 +416,7 @@ function resetIdle(){
   if(!entered || cur || launching) return;
   idleT = setTimeout(() => { if(!cur && entered){ $('#saver').classList.add('show'); document.body.classList.add('lock'); try{ $('#saver').focus({preventScroll:true}); }catch(e){} } }, IDLE_MS);
 }
-// แตะเพื่อปลุกจอ: กลืน click ถัดไป ไม่ให้ทะลุไปเปิดการ์ดที่อยู่ใต้นิ้ว (เดิมปลุกจอแล้วเปิดแอปโดยไม่ตั้งใจ)
-let swallowUntil = 0;
-document.addEventListener('click', e => { if(Date.now() < swallowUntil){ e.stopPropagation(); e.preventDefault(); } }, true);
-function wake(e){ if(saverOn()){ $('#saver').classList.remove('show'); if(!cur) document.body.classList.remove('lock'); if(e && e.type !== 'click' && e.type !== 'pointermove' && e.type !== 'scroll' && e.type !== 'wheel') swallowUntil = Date.now() + 600; } resetIdle(); }
+function wake(){ if(saverOn()){ $('#saver').classList.remove('show'); if(!cur) document.body.classList.remove('lock'); } resetIdle(); }
 function bindIdle(){
   ['pointerdown','pointermove','keydown','wheel','scroll','touchstart'].forEach(ev => document.addEventListener(ev, wake, {passive:true, capture:true}));
   $('#saver').addEventListener('click', wake);
