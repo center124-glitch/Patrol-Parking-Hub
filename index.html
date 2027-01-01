@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!--
   SBK Patrol Hub v8 : แอปรวมสำหรับ จนท.ตรวจการลานจอด (Single-file HTML)
+  ปรับปรุง 1 ม.ค. 2570: เพิ่ม Carpark Service Report
   ปรับปรุง 31 ธ.ค. 2569 (2): แตะการ์ด = เปิดแอปเป็นหน้าใหม่ทันที แอปรวมเปิดค้างไว้ ปิดแอปแล้วกลับมาหน้าหลักเลย
   ปรับปรุง 31 ธ.ค. 2569: ฉากประจำแอปชุดสีเดียวกันทั้งหน้าโลโก้/ม่านก่อนเข้าแอป/แดชบอร์ด เลื่อนขึ้นจากด้านล่าง + วันที่และเวลาแบบมีสีสัน
   v8: อนิเมชันม่านสีสันเลื่อนขึ้นจากด้านล่าง (สีตามการ์ด + ไอคอน/ชื่อแอป) ก่อนเข้าแอปจริง
@@ -109,7 +110,7 @@ body.offline .dot{background:#ef4444;animation:none}
 .no{position:absolute;right:14px;bottom:8px;font-size:32px;font-weight:700;opacity:.15;line-height:1}
 .g1{background:linear-gradient(135deg,#6366f1,#a855f7)}.g2{background:linear-gradient(135deg,#f97316,#ef4444)}
 .g3{background:linear-gradient(135deg,#10b981,#0d9488)}.g4{background:linear-gradient(135deg,#0ea5e9,#2563eb)}
-.g5{background:linear-gradient(135deg,#ec4899,#be185d)}.g6{background:linear-gradient(135deg,#eab308,#ea580c)}.g7{background:linear-gradient(135deg,#f59e0b,#dc2626)}
+.g5{background:linear-gradient(135deg,#ec4899,#be185d)}.g6{background:linear-gradient(135deg,#eab308,#ea580c)}.g7{background:linear-gradient(135deg,#f59e0b,#dc2626)}.g8{background:linear-gradient(135deg,#db2777,#7c3aed)}
 @media(hover:hover) and (pointer:fine){
   .app:hover{--ty:-6px;box-shadow:0 18px 38px rgba(0,0,0,.45)}
   .app:hover::before{opacity:1}
@@ -351,10 +352,11 @@ const RAW_APPS = [
   {n:'Manpower',d:'กำลังพลและการปฏิบัติงานประจำวัน',i:'👥',t:'Manpower',g:'g4',u:'https://center124-glitch.github.io/Manpower-App/'},
   {n:'OPS Shop Directory',d:'ทำเนียบร้านค้าและข้อมูลติดต่อภายในศูนย์',i:'🏬',t:'ทำเนียบร้านค้า',g:'g5',u:'https://center124-glitch.github.io/OPS_Shop-Directory_v12/'},
   {n:'Car Database Pro',d:'ฐานข้อมูลรถยนต์และการจัดการลานจอด',i:'🗄️',t:'Car Database Pro',g:'g6',u:'https://center124-glitch.github.io/Car_Dadabase_Pro/'},
-  {n:'Violation Notice System',d:'บันทึกการแจ้งเตือนการทำผิดระเบียบศูนย์',i:'⚠️',t:'แจ้งเตือนทำผิดระเบียบ',g:'g7',u:'https://center124-glitch.github.io/Violation-Notice-System/'}
+  {n:'Violation Notice System',d:'บันทึกการแจ้งเตือนการทำผิดระเบียบศูนย์',i:'⚠️',t:'แจ้งเตือนทำผิดระเบียบ',g:'g7',u:'https://center124-glitch.github.io/Violation-Notice-System/'},
+  {n:'Carpark Service Report',d:'บันทึกและสรุปยอดบริการช่วยเหลือลูกค้า',i:'🤝',t:'Service ช่วยเหลือลูกค้า',g:'g8',u:'https://center124-glitch.github.io/Carpark-Service-Report/'}
 ];
 /* ตรวจข้อมูลแอป: URL ต้องเป็น https และ class สีต้องมีอยู่จริง */
-const APPS = RAW_APPS.filter(a => { try{ const ok = new URL(a.u).protocol === 'https:' && a.n && /^g[1-7]$/.test(a.g); if(!ok) console.warn('[Patrol] ข้ามแอปที่ตั้งค่าผิด', a); return ok; }catch(e){ console.warn('[Patrol] URL ผิด', a); return false; } });
+const APPS = RAW_APPS.filter(a => { try{ const ok = new URL(a.u).protocol === 'https:' && a.n && /^g[1-8]$/.test(a.g); if(!ok) console.warn('[Patrol] ข้ามแอปที่ตั้งค่าผิด', a); return ok; }catch(e){ console.warn('[Patrol] URL ผิด', a); return false; } });
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
